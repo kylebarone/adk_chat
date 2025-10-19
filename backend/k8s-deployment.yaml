@@ -1,0 +1,56 @@
+# GKE Deployment Example
+# Use with your existing CI/CD
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adk-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: adk-backend
+  template:
+    metadata:
+      labels:
+        app: adk-backend
+    spec:
+      containers:
+      - name: adk-backend
+        image: gcr.io/YOUR_PROJECT/adk-backend:v2
+        ports:
+        - containerPort: 8000
+        env:
+        - name: GCP_PROJECT_ID
+          value: "your-project"
+        - name: GCS_BUCKET
+          value: "your-bucket"
+        - name: GCP_LOCATION
+          value: "us-central1"
+        - name: CORS_ORIGINS
+          value: "https://your-domain.com"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adk-backend
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 80
+    targetPort: 8000
+  selector:
+    app: adk-backend

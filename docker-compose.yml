@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # Production service (Vertex AI + GCS + Frontend)
+  adk-backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        - BUILD_FRONTEND=true
+    ports:
+      - "8000:8000"
+    env_file:
+      - backend/.env
+    volumes:
+      # Mount GCP credentials
+      - ~/.config/gcloud:/root/.config/gcloud:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - adk-network
+
+  # Local development service (In-memory + Frontend)
+  adk-backend-local:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.local
+      args:
+        - BUILD_FRONTEND=true
+    ports:
+      - "8001:8000"
+    env_file:
+      - backend/.env
+    environment:
+      - USE_LOCAL_STORAGE=true
+    volumes:
+      # Hot reload backend
+      - ./backend/main_local.py:/app/main_local.py
+      # Mount frontend dist for development
+      - ./frontend/dist:/app/dist:ro
+      # Mount GCP credentials if available (for Gemini API)
+      - ~/.config/gcloud:/root/.config/gcloud:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - adk-network
+
+networks:
+  adk-network:
+    driver: bridge

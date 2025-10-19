@@ -1,0 +1,194 @@
+# ADK Monorepo v3.2.0
+
+## Release Date
+January 17, 2025
+
+## Bug Fix Release - Correct ADK API Implementation
+
+### What's Fixed
+
+🐛 **Correct ADK Web Server Usage**
+- Fixed: `create_api_routes` doesn't exist in ADK
+- Now uses: `AdkWebServer` class (the correct implementation)
+- Both `main.py` and `main_local.py` updated
+
+### Technical Details
+
+**Problem:**
+```python
+# ❌ This doesn't exist in google-adk
+from google.adk.cli.fast_api import create_api_routes
+api_router = create_api_routes(...)
+```
+
+**Solution:**
+```python
+# ✅ Correct implementation
+from google.adk.cli.adk_web_server import AdkWebServer
+web_server = AdkWebServer(
+    agent_loader=SimpleAgentLoader(),
+    session_service=session_service,
+    artifact_service=artifact_service,
+    ...
+)
+app = web_server.get_fast_api_app(allow_origins=[...])
+```
+
+### Changes
+
+**Updated Files:**
+- `backend/main_local.py` - Uses `AdkWebServer`
+- `backend/main.py` - Uses `AdkWebServer`
+
+**What Works Now:**
+- ✅ All ADK API endpoints properly registered
+- ✅ Sessions CRUD at `/apps/{app}/users/{user}/sessions/...`
+- ✅ Streaming at `/apps/{app}/users/{user}/sessions/{session}/run_sse`
+- ✅ Health checks at `/api/health`
+- ✅ Auto docs at `/docs`
+
+### Implementation Details
+
+**SimpleAgentLoader:**
+```python
+class SimpleAgentLoader(AgentLoader):
+    def load_agent(self, app_name: str):
+        return agent
+    
+    def list_agents(self) -> list[str]:
+        return [APP_NAME]
+```
+
+**AdkWebServer Setup:**
+```python
+web_server = AdkWebServer(
+    agent_loader=SimpleAgentLoader(),
+    session_service=session_service,
+    memory_service=None,  # Optional
+    artifact_service=artifact_service,
+    credential_service=None,  # Optional
+    eval_sets_manager=None,  # Optional
+    eval_set_results_manager=None,  # Optional
+    agents_dir=".",
+)
+
+app = web_server.get_fast_api_app(
+    allow_origins=CORS_ORIGINS,
+)
+```
+
+### Migration from v3.1.0
+
+**No configuration changes needed!**
+
+Your `.env` files, Docker setup, and everything else stays the same.
+
+**What changed:**
+- Internal implementation only
+- API endpoints now properly registered
+- Same external behavior
+
+**Testing:**
+```bash
+# Start backend
+docker-compose up adk-backend-local
+
+# Check endpoints
+curl http://localhost:8001/docs
+curl http://localhost:8001/list-apps
+curl http://localhost:8001/api/health
+```
+
+### API Endpoints (Now Working Correctly)
+
+The `AdkWebServer` properly registers all these routes:
+
+**Core ADK Routes:**
+```
+GET    /list-apps
+GET    /apps/{app}/users/{user}/sessions
+POST   /apps/{app}/users/{user}/sessions
+GET    /apps/{app}/users/{user}/sessions/{session}
+DELETE /apps/{app}/users/{user}/sessions/{session}
+POST   /apps/{app}/users/{user}/sessions/{session}/run_sse
+```
+
+**Plus:**
+- `/docs` - OpenAPI docs
+- `/api/health` - Health check
+- Static file serving (if frontend built)
+
+### Why This Matters
+
+**Before (v3.1.0):**
+- Import error on startup
+- No ADK routes registered
+- API calls would fail
+
+**Now (v3.2.0):**
+- Correct ADK integration
+- All routes working
+- Full ADK functionality
+
+### Compatibility
+
+- Same Python requirements (3.10+)
+- Same dependencies
+- Same environment variables
+- Same Docker setup
+- Same frontend integration
+
+### Quick Test
+
+```bash
+# Extract
+unzip adk-monorepo-v3.2.0.zip
+cd adk-monorepo-v3.2.0
+
+# Configure
+echo "GOOGLE_API_KEY=your-key" >> backend/.env
+
+# Run
+docker-compose up adk-backend-local
+
+# Test API
+curl http://localhost:8001/list-apps
+# Should return: ["adk_app"]
+
+curl http://localhost:8001/api/health
+# Should return: {"status":"healthy",...}
+```
+
+### No Breaking Changes
+
+- ✅ All v3.1.0 configurations work
+- ✅ Same `.env` file format  
+- ✅ Same Docker commands
+- ✅ Same frontend integration
+- ✅ Same Poetry/pip setup
+
+### Files Changed
+
+- `backend/main_local.py` (rewritten)
+- `backend/main.py` (rewritten)
+- `VERSION.txt` (this file)
+
+### Files Unchanged
+
+- Frontend (all files)
+- Docker configuration
+- Environment templates
+- Documentation
+- Dependencies
+
+---
+
+## Summary
+
+v3.2.0 fixes a critical bug where the backend was using a non-existent ADK import. Now uses the correct `AdkWebServer` class for proper ADK integration.
+
+**Upgrade:** Just replace backend files, no config changes needed.
+
+**Version:** 3.2.0  
+**Type:** Bug fix  
+**Breaking:** No
