@@ -5,12 +5,14 @@ Requires GCP authentication
 """
 import os
 from pathlib import Path
-from google.adk.agents import Agent
-from google.adk.services import VertexAiSessionService, GcsArtifactService
+from google.adk.sessions import VertexAiSessionService
+from google.adk.artifacts import GcsArtifactService
 from google.adk.cli.adk_web_server import AdkWebServer
 from google.adk.cli.utils.agent_loader import AgentLoader
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+
+from backend.agents.agent import agent
 
 # Environment
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*").split(",")
@@ -34,13 +36,6 @@ session_service = VertexAiSessionService(
 artifact_service = GcsArtifactService(
     bucket_name=GCS_BUCKET,
     project_id=GCP_PROJECT_ID,
-)
-
-# Agent definition
-agent = Agent(
-    name="Assistant",
-    model="gemini-2.0-flash-exp",
-    instruction="You are a helpful AI assistant. Be concise and friendly.",
 )
 
 # Simple AgentLoader

@@ -114,7 +114,7 @@ describe('chatStore', () => {
         id: '2',
         invocation_id: 'inv2',
         author: 'agent',
-        content: { role: 'model', parts: [{ text: 'Second' }] },
+        content: { role: 'agent', parts: [{ text: 'Second' }] },
         is_final_response: true,
       },
       {

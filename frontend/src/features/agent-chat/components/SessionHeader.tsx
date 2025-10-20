@@ -14,7 +14,7 @@ interface SessionHeaderProps {
  * state to the user (e.g. last topic, user name, etc.).
  */
 const SessionHeader: React.FC<SessionHeaderProps> = ({ sessionId }) => {
-  const sessionState = useChatStore((state) => state.sessionState);
+  // const sessionState = useChatStore((state) => state.sessionState);
   const isStreaming = useChatStore((state) => state.isStreaming);
 
   return (

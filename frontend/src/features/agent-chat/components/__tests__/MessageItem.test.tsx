@@ -1,4 +1,3 @@
-import React from 'react';
 import { render, screen } from '@testing-library/react';
 import MessageItem from '../MessageItem';
 import type { AdkEvent } from '../../types';
@@ -27,7 +26,7 @@ describe('MessageItem', () => {
       invocation_id: 'inv2',
       author: 'agent',
       content: {
-        role: 'model',
+        role: 'agent',
         parts: [{ text: 'Hello, User!' }],
       },
       is_final_response: true,
@@ -44,7 +43,7 @@ describe('MessageItem', () => {
       invocation_id: 'inv3',
       author: 'agent',
       content: {
-        role: 'model',
+        role: 'agent',
         parts: [
           { text: 'First part' },
           { text: 'Second part' },
@@ -64,7 +63,7 @@ describe('MessageItem', () => {
       invocation_id: 'inv4',
       author: 'agent',
       content: {
-        role: 'model',
+        role: 'agent',
         parts: [],
       },
       is_final_response: true,

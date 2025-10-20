@@ -6,7 +6,8 @@ No GCP required - supports both Gemini API key and Vertex AI
 import os
 from pathlib import Path
 from google.adk.agents import Agent
-from google.adk.services import InMemorySessionService, InMemoryArtifactService
+from google.adk.sessions import InMemorySessionService
+from google.adk.artifacts import InMemoryArtifactService
 from google.adk.cli.adk_web_server import AdkWebServer
 from google.adk.cli.utils.agent_loader import AgentLoader
 from fastapi.staticfiles import StaticFiles
@@ -39,7 +40,7 @@ class SimpleAgentLoader(AgentLoader):
 
 # Create ADK Web Server
 web_server = AdkWebServer(
-    agent_loader=SimpleAgentLoader(),
+    agent_loader=SimpleAgentLoader(agents_dir="./agent.py"),
     session_service=session_service,
     memory_service=None,
     artifact_service=artifact_service,

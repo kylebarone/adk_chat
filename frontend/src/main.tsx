@@ -1,24 +1,23 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Route, Router, RouterProvider } from '@tanstack/react-router';
+import { RootRoute, Route, Router, RouterProvider } from '@tanstack/react-router';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { theme } from './theme';
 import ChatContainer from './features/agent-chat/components/ChatContainer';
 import HomePage from './features/agent-chat/components/HomePage';
 import './index.css';
 
-// Define the root route
-const rootRoute = new Route({
-  getParentRoute: () => null as any,
-  path: '/',
+// Define the root route using RootRoute (no getParentRoute needed)
+const rootRoute = new RootRoute({
   component: HomePage,
 });
+
 
 // Chat route with a dynamic sessionId
 const chatRoute = new Route({
   getParentRoute: () => rootRoute,
-  path: '/chat/:sessionId',
+  path: '/chat/$sessionId',
   component: function ChatRoute() {
     const params = chatRoute.useParams();
     const sessionId = params.sessionId;
@@ -33,12 +32,12 @@ const chatRoute = new Route({
   },
 });
 
-// Attach the chat route to the root route
-rootRoute.addChildren([chatRoute]);
+// Create the route tree
+const routeTree = rootRoute.addChildren([chatRoute]);
 
 // Create the router instance
 const router = new Router({
-  routeTree: rootRoute,
+  routeTree,
 });
 
 // Set up a QueryClient for React Query
@@ -62,4 +61,3 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </ThemeProvider>
   </React.StrictMode>,
 );
-
