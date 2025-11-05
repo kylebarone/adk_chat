@@ -8,4 +8,13 @@ count.txt
 .nitro
 .tanstack
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
 backend/venv
+*.pyc
+
+# Poetry
+poetry.lock
+poetry.lockz
